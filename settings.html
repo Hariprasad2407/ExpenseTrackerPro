@@ -1,0 +1,225 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Settings – ExpenseTracker Pro</title>
+
+  <!-- Anti-flash dark mode script -->
+  <script>
+    (function() {
+      var saved   = localStorage.getItem('expensetracker_theme');
+      var prefers = window.matchMedia('(prefers-color-scheme: dark)').matches;
+      if (saved === 'dark' || (!saved && prefers)) {
+        document.documentElement.classList.add('dark');
+      }
+    })();
+  </script>
+
+  <link rel="stylesheet" href="css/style.css" />
+  <link rel="stylesheet" href="css/settings.css" />
+</head>
+<body>
+
+<div class="app-shell">
+
+  <!-- SIDEBAR -->
+  <aside class="sidebar" id="sidebar">
+    <div class="sidebar-brand">
+      <div class="brand-icon">💰</div>
+      <div class="brand-text">
+        <span class="brand-name">ExpenseTracker</span>
+        <span class="brand-tagline">Pro Edition</span>
+      </div>
+    </div>
+    <nav class="sidebar-nav">
+      <p class="nav-section-label">Main Menu</p>
+      <a href="dashboard.html" class="nav-link"><span class="nav-icon">📊</span><span class="nav-text">Dashboard</span></a>
+      <a href="transactions.html" class="nav-link"><span class="nav-icon">💳</span><span class="nav-text">Transactions</span></a>
+      <a href="reports.html" class="nav-link"><span class="nav-icon">📈</span><span class="nav-text">Reports</span></a>
+      <p class="nav-section-label">Preferences</p>
+      <a href="settings.html" class="nav-link active"><span class="nav-icon">⚙️</span><span class="nav-text">Settings</span></a>
+    </nav>
+    <div class="sidebar-footer">
+      <div class="user-avatar" id="avatarInitial">S</div>
+      <div class="user-info">
+        <span class="user-name" id="sidebarName">Student Dev</span>
+        <span class="user-role">Personal Account</span>
+      </div>
+    </div>
+  </aside>
+
+  <!-- MAIN CONTENT -->
+  <div class="main-content">
+
+    <header class="top-header">
+      <button class="menu-toggle" id="menuToggle" aria-label="Toggle sidebar">☰</button>
+      <div class="header-left">
+        <h1 class="page-title">Reports</h1>
+        <p class="page-subtitle">Detailed financial summaries and breakdowns</p>
+      </div>
+      <!-- Filters moved here into the header-right -->
+      <div class="header-right">
+        <select class="filter-select" id="reportPeriod">
+          <option value="all">All Time</option>
+        </select>
+        <select class="filter-select" id="reportType">
+          <option value="all">All Types</option>
+          <option value="income">Income Only</option>
+          <option value="expense">Expense Only</option>
+        </select>
+      </div>
+    </header>
+
+    <div class="settings-layout">
+
+      <!-- ======== PROFILE CARD ======== -->
+      <div class="settings-card" id="profileCard">
+        <div class="settings-card-header">
+          <h2 class="settings-card-title">👤 Profile</h2>
+          <span class="settings-version-tag">v1.0.0</span>
+        </div>
+
+        <div class="profile-display" id="profileDisplay">
+          <div class="profile-avatar" id="profileAvatar">S</div>
+          <div class="profile-info">
+            <p class="profile-name" id="profileName">Student Dev</p>
+            <p class="profile-email" id="profileEmail">student@example.com</p>
+          </div>
+          <button class="btn btn-secondary btn-sm" id="editProfileBtn">Edit</button>
+        </div>
+
+        <!-- Edit form — hidden until "Edit" is clicked -->
+        <div class="profile-edit-form" id="profileEditForm" style="display:none;">
+          <div class="form-row">
+            <div class="form-group">
+              <label class="form-label" for="inputName">Name</label>
+              <input class="form-input" type="text" id="inputName" placeholder="Your name" />
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="inputEmail">Email</label>
+              <input class="form-input" type="email" id="inputEmail" placeholder="you@example.com" />
+            </div>
+          </div>
+          <div class="profile-edit-actions">
+            <button class="btn btn-secondary btn-sm" id="cancelProfileBtn">Cancel</button>
+            <button class="btn btn-primary btn-sm" id="saveProfileBtn">Save Profile</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- ======== APPEARANCE CARD ======== -->
+      <div class="settings-card">
+        <div class="settings-card-header">
+          <h2 class="settings-card-title">🎨 Appearance</h2>
+        </div>
+
+        <div class="setting-row">
+          <div class="setting-label-wrap">
+            <p class="setting-label">Colour Theme</p>
+            <p class="setting-sub">Choose how ExpenseTracker looks</p>
+          </div>
+          <div class="theme-pill-toggle" id="themePillToggle">
+            <button class="theme-pill-btn" data-theme="light">☀️ Light</button>
+            <button class="theme-pill-btn" data-theme="dark">🌙 Dark</button>
+            <button class="theme-pill-btn" data-theme="system">💻 System</button>
+          </div>
+        </div>
+
+        <div class="setting-row">
+          <div class="setting-label-wrap">
+            <p class="setting-label">Currency</p>
+            <p class="setting-sub">Displayed throughout the app</p>
+          </div>
+          <select class="filter-select" id="currencySetting">
+            <option value="INR" selected>₹ Indian Rupee (INR)</option>
+            <option value="USD">$ US Dollar (USD)</option>
+            <option value="EUR">€ Euro (EUR)</option>
+            <option value="GBP">£ British Pound (GBP)</option>
+          </select>
+        </div>
+      </div>
+
+      <!-- ======== DATA MANAGEMENT CARD ======== -->
+      <div class="settings-card">
+        <div class="settings-card-header">
+          <h2 class="settings-card-title">🗂️ Data Management</h2>
+        </div>
+
+        <!-- Stats at a glance -->
+        <div class="data-stats" id="dataStats">
+          <!-- Injected by JS -->
+        </div>
+
+        <div class="setting-row">
+          <div class="setting-label-wrap">
+            <p class="setting-label">Export Transactions</p>
+            <p class="setting-sub">Download all your data as a JSON file</p>
+          </div>
+          <button class="btn btn-secondary btn-sm" id="exportBtn">⬇️ Export JSON</button>
+        </div>
+
+        <div class="setting-row setting-row--danger">
+          <div class="setting-label-wrap">
+            <p class="setting-label">Load Sample Data</p>
+            <p class="setting-sub">Reload the demo transactions</p>
+          </div>
+          <button class="btn btn-secondary btn-sm" id="loadSampleBtn">🔄 Load Samples</button>
+        </div>
+
+        <div class="setting-row setting-row--danger">
+          <div class="setting-label-wrap">
+            <p class="setting-label danger-label">Reset All Data</p>
+            <p class="setting-sub">Permanently delete every transaction</p>
+          </div>
+          <button class="btn btn-danger btn-sm" id="resetDataBtn">🗑️ Reset Data</button>
+        </div>
+      </div>
+
+      <!-- ======== ABOUT CARD ======== -->
+      <div class="settings-card">
+        <div class="settings-card-header">
+          <h2 class="settings-card-title">ℹ️ About</h2>
+        </div>
+        <div class="about-grid">
+          <div class="about-item">
+            <span class="about-label">Project</span>
+            <span class="about-value">ExpenseTracker Pro</span>
+          </div>
+          <div class="about-item">
+            <span class="about-label">Version</span>
+            <span class="about-value">1.0.0</span>
+          </div>
+          <div class="about-item">
+            <span class="about-label">Built with</span>
+            <span class="about-value">HTML · CSS · Vanilla JS</span>
+          </div>
+          <div class="about-item">
+            <span class="about-label">Charts</span>
+            <span class="about-value">Chart.js 4.4.0</span>
+          </div>
+          <div class="about-item">
+            <span class="about-label">Storage</span>
+            <span class="about-value">Browser localStorage</span>
+          </div>
+          <div class="about-item">
+            <span class="about-label">Developer</span>
+            <span class="about-value" id="aboutDev">Student Dev</span>
+          </div>
+        </div>
+      </div>
+
+    </div>
+    <!-- END SETTINGS LAYOUT -->
+
+  </div>
+  <!-- END MAIN CONTENT -->
+
+</div>
+<!-- END APP SHELL -->
+
+<script src="js/storage.js"></script>
+<script src="js/theme.js"></script>
+<script src="js/settings.js"></script>
+</body>
+</html>

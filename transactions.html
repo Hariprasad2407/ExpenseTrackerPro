@@ -1,0 +1,257 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Transactions – ExpenseTracker Pro</title>
+
+  <!-- Anti-flash dark mode script -->
+  <script>
+    (function() {
+      var saved   = localStorage.getItem('expensetracker_theme');
+      var prefers = window.matchMedia('(prefers-color-scheme: dark)').matches;
+      if (saved === 'dark' || (!saved && prefers)) {
+        document.documentElement.classList.add('dark');
+      }
+    })();
+  </script>
+
+  <link rel="stylesheet" href="css/style.css" />
+  <link rel="stylesheet" href="css/dashboard.css" />
+  <link rel="stylesheet" href="css/transactions.css" />
+</head>
+<body>
+
+<div class="app-shell">
+
+  <!-- ===================== SIDEBAR ===================== -->
+  <aside class="sidebar" id="sidebar">
+    <div class="sidebar-brand">
+      <div class="brand-icon">💰</div>
+      <div class="brand-text">
+        <span class="brand-name">ExpenseTracker</span>
+        <span class="brand-tagline">Pro Edition</span>
+      </div>
+    </div>
+    <nav class="sidebar-nav">
+      <p class="nav-section-label">Main Menu</p>
+      <a href="dashboard.html" class="nav-link">
+        <span class="nav-icon">📊</span><span class="nav-text">Dashboard</span>
+      </a>
+      <a href="transactions.html" class="nav-link active">
+        <span class="nav-icon">💳</span><span class="nav-text">Transactions</span>
+      </a>
+      <a href="reports.html" class="nav-link">
+        <span class="nav-icon">📈</span><span class="nav-text">Reports</span>
+      </a>
+      <p class="nav-section-label">Preferences</p>
+      <a href="settings.html" class="nav-link">
+        <span class="nav-icon">⚙️</span><span class="nav-text">Settings</span>
+      </a>
+    </nav>
+    <div class="sidebar-footer">
+      <div class="user-avatar">S</div>
+      <div class="user-info">
+        <span class="user-name">Student Dev</span>
+        <span class="user-role">Personal Account</span>
+      </div>
+    </div>
+  </aside>
+
+  <!-- ===================== MAIN CONTENT ===================== -->
+  <div class="main-content">
+
+    <!-- Top Header -->
+    <header class="top-header">
+      <button class="menu-toggle" id="menuToggle" aria-label="Toggle sidebar">☰</button>
+      <div class="header-left">
+        <h1 class="page-title">Transactions</h1>
+        <p class="page-subtitle">Manage and review all your income and expenses</p>
+      </div>
+      <div class="header-right">
+        <button class="btn btn-primary" id="addTransactionBtn">+ Add Transaction</button>
+      </div>
+    </header>
+
+    <!-- ===================== QUICK STATS STRIP ===================== -->
+    <div class="txn-stats-strip" id="txnStatsStrip">
+      <div class="txn-stat-item">
+        <span class="txn-stat-label">Total Records</span>
+        <span class="txn-stat-value" id="statTotal">0</span>
+      </div>
+      <div class="txn-stat-divider"></div>
+      <div class="txn-stat-item">
+        <span class="txn-stat-label">Total Income</span>
+        <span class="txn-stat-value income-text" id="statIncome">₹0</span>
+      </div>
+      <div class="txn-stat-divider"></div>
+      <div class="txn-stat-item">
+        <span class="txn-stat-label">Total Expenses</span>
+        <span class="txn-stat-value expense-text" id="statExpenses">₹0</span>
+      </div>
+      <div class="txn-stat-divider"></div>
+      <div class="txn-stat-item">
+        <span class="txn-stat-label">Net Balance</span>
+        <span class="txn-stat-value" id="statBalance">₹0</span>
+      </div>
+    </div>
+
+    <!-- ===================== SEARCH & FILTER BAR ===================== -->
+    <div class="search-filter-bar" id="searchFilterBar">
+      <div class="search-input-wrap">
+        <span class="search-icon">🔍</span>
+        <input
+          type="text"
+          class="search-input"
+          id="searchInput"
+          placeholder="Search by description or category…"
+          autocomplete="off"
+        />
+      </div>
+      <div class="filter-group">
+        <select class="filter-select" id="filterType">
+          <option value="">All Types</option>
+          <option value="income">Income</option>
+          <option value="expense">Expense</option>
+        </select>
+        <select class="filter-select" id="filterCategory">
+          <option value="">All Categories</option>
+          <optgroup label="Income">
+            <option value="salary">💼 Salary</option>
+            <option value="freelance">🖥️ Freelance</option>
+            <option value="business">🏢 Business</option>
+            <option value="investment">📈 Investment</option>
+            <option value="other">💰 Other</option>
+          </optgroup>
+          <optgroup label="Expense">
+            <option value="food">🍔 Food</option>
+            <option value="transport">🚌 Transport</option>
+            <option value="shopping">🛍️ Shopping</option>
+            <option value="entertainment">🎬 Entertainment</option>
+            <option value="bills">🧾 Bills</option>
+            <option value="health">🏥 Health</option>
+            <option value="education">📚 Education</option>
+            <option value="travel">✈️ Travel</option>
+            <option value="other">💰 Other</option>
+          </optgroup>
+        </select>
+        <select class="filter-select" id="filterDate">
+          <option value="">All Time</option>
+          <option value="7">Last 7 days</option>
+          <option value="30">Last 30 days</option>
+          <option value="month">This month</option>
+          <option value="year">This year</option>
+        </select>
+        <select class="filter-select" id="sortOrder">
+          <option value="date-desc">Newest first</option>
+          <option value="date-asc">Oldest first</option>
+          <option value="amount-desc">Amount: High to Low</option>
+          <option value="amount-asc">Amount: Low to High</option>
+        </select>
+        <button class="btn btn-clear" id="clearFiltersBtn" style="display:none;">✕ Clear</button>
+      </div>
+    </div>
+
+    <!-- Results info bar -->
+    <div class="results-info-bar" id="resultsInfoBar">
+      <div class="active-filter-chips" id="activeFilterChips"></div>
+      <span class="results-count" id="resultsCount"></span>
+    </div>
+
+    <!-- ===================== TRANSACTION TABLE ===================== -->
+    <div class="card">
+      <div class="card-header">
+        <h3 class="card-title">All Transactions</h3>
+        <span class="txn-count-badge" id="txnCountBadge">0 records</span>
+      </div>
+
+      <div class="table-wrapper">
+        <table class="txn-table" id="transactionTable">
+          <thead>
+            <tr>
+              <th>Description</th>
+              <th>Category</th>
+              <th>Date</th>
+              <th>Type</th>
+              <th>Amount</th>
+              <th>Actions</th>
+            </tr>
+          </thead>
+          <tbody id="transactionTableBody"></tbody>
+        </table>
+      </div>
+
+      <div class="table-empty" id="tableEmpty" style="display:none;">
+        <div class="empty-state-full">
+          <span class="empty-state-icon">📭</span>
+          <p class="empty-state-title">No transactions found</p>
+          <p class="empty-state-text">
+            Try adjusting your filters, or click
+            <strong>+ Add Transaction</strong> to add one.
+          </p>
+        </div>
+      </div>
+    </div>
+
+  </div>
+  <!-- END MAIN CONTENT -->
+
+</div>
+<!-- END APP SHELL -->
+
+<!-- ===================== ADD / EDIT MODAL ===================== -->
+<div class="modal-overlay" id="modalOverlay">
+  <div class="modal" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+
+    <div class="modal-header">
+      <h2 class="modal-title" id="modalTitle">Add Transaction</h2>
+      <button class="modal-close" id="modalClose" aria-label="Close modal">✕</button>
+    </div>
+
+    <div class="modal-body">
+      <div class="type-toggle">
+        <button class="type-btn type-income active" id="typeIncome" data-type="income">📥 Income</button>
+        <button class="type-btn type-expense" id="typeExpense" data-type="expense">📤 Expense</button>
+      </div>
+      <input type="hidden" id="transactionType" value="income" />
+
+      <div class="form-row">
+        <div class="form-group">
+          <label class="form-label" for="transAmount">Amount (₹) *</label>
+          <input class="form-input" type="number" id="transAmount" placeholder="0.00" min="0.01" step="0.01" />
+          <span class="form-error" id="amountError">Please enter a valid amount.</span>
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="transDate">Date *</label>
+          <input class="form-input" type="date" id="transDate" />
+          <span class="form-error" id="dateError">Please select a date.</span>
+        </div>
+      </div>
+
+      <div class="form-group">
+        <label class="form-label" for="transCategory">Category *</label>
+        <select class="form-input" id="transCategory">
+          <option value="">— Select a category —</option>
+        </select>
+        <span class="form-error" id="categoryError">Please select a category.</span>
+      </div>
+
+      <div class="form-group">
+        <label class="form-label" for="transDescription">Description</label>
+        <input class="form-input" type="text" id="transDescription" placeholder="e.g. Monthly salary" maxlength="100" />
+      </div>
+    </div>
+
+    <div class="modal-footer">
+      <button class="btn btn-secondary" id="cancelBtn">Cancel</button>
+      <button class="btn btn-primary" id="saveTransactionBtn">Save Transaction</button>
+    </div>
+
+  </div>
+</div>
+
+<script src="js/storage.js"></script>
+<script src="js/theme.js"></script>
+<script src="js/transactions.js"></script>
+</body>
+</html>

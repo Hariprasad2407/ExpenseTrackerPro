@@ -1,0 +1,534 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Dashboard – ExpenseTracker Pro</title>
+   <script>
+    (function() {
+      var saved   = localStorage.getItem('expensetracker_theme');
+      var prefers = window.matchMedia('(prefers-color-scheme: dark)').matches;
+      if (saved === 'dark' || (!saved && prefers)) {
+        document.documentElement.classList.add('dark');
+      }
+    })();
+  </script>
+
+  <!-- Our global stylesheet (sidebar, variables, reset) -->
+  <link rel="stylesheet" href="css/style.css" />
+  <!-- Dashboard-specific styles -->
+  <link rel="stylesheet" href="css/dashboard.css" />
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+</head>
+<body>
+
+  <!-- =====================
+       APP SHELL
+       The whole app lives inside .app-shell
+       ===================== -->
+  <div class="app-shell">
+
+    <!-- =====================
+         SIDEBAR NAVIGATION
+         ===================== -->
+    <aside class="sidebar" id="sidebar">
+
+      <!-- Logo / Brand -->
+      <div class="sidebar-brand">
+        <div class="brand-icon">💰</div>
+        <div class="brand-text">
+          <span class="brand-name">ExpenseTracker</span>
+          <span class="brand-tagline">Pro Edition</span>
+        </div>
+      </div>
+
+      <!-- Navigation Links -->
+      <nav class="sidebar-nav">
+        <p class="nav-section-label">Main Menu</p>
+
+        <a href="dashboard.html" class="nav-link active">
+          <span class="nav-icon">📊</span>
+          <span class="nav-text">Dashboard</span>
+        </a>
+
+        <a href="transactions.html" class="nav-link">
+          <span class="nav-icon">💳</span>
+          <span class="nav-text">Transactions</span>
+        </a>
+
+        <a href="reports.html" class="nav-link">
+          <span class="nav-icon">📈</span>
+          <span class="nav-text">Reports</span>
+        </a>
+
+        <p class="nav-section-label">Preferences</p>
+
+        <a href="settings.html" class="nav-link">
+          <span class="nav-icon">⚙️</span>
+          <span class="nav-text">Settings</span>
+        </a>
+      </nav>
+
+      <!-- User Profile at the bottom of sidebar -->
+      <div class="sidebar-footer">
+        <div class="user-avatar">S</div>
+        <div class="user-info">
+          <span class="user-name">Student Dev</span>
+          <span class="user-role">Personal Account</span>
+        </div>
+      </div>
+
+    </aside>
+    <!-- END SIDEBAR -->
+
+    <!-- =====================
+         MAIN CONTENT AREA
+         ===================== -->
+    <div class="main-content">
+
+      <!-- Top Header Bar -->
+      <header class="top-header">
+        <!-- Hamburger for mobile -->
+        <button class="menu-toggle" id="menuToggle" aria-label="Toggle sidebar">☰</button>
+
+        <div class="header-left">
+          <h1 class="page-title">Dashboard</h1>
+          <p class="page-subtitle">Welcome back! Here's your financial overview.</p>
+        </div>
+
+        <div class="header-right"> 
+          <button class="btn btn-primary" id="addTransactionBtn">
+            + Add Transaction
+          </button>
+        </div>
+      </header>
+
+      <!-- =====================
+           STATS CARDS ROW
+           These show key numbers.
+           JS will update them in Milestone 5.
+           ===================== -->
+      <section class="stats-grid">
+
+        <div class="stat-card income-card">
+          <div class="stat-icon">📥</div>
+          <div class="stat-details">
+            <p class="stat-label">Total Income</p>
+            <!-- id="totalIncome" lets JavaScript find and update this -->
+            <h2 class="stat-value" id="totalIncome">₹0.00</h2>
+          </div>
+        </div>
+
+        <div class="stat-card expense-card">
+          <div class="stat-icon">📤</div>
+          <div class="stat-details">
+            <p class="stat-label">Total Expenses</p>
+            <h2 class="stat-value" id="totalExpenses">₹0.00</h2>
+          </div>
+        </div>
+
+        <div class="stat-card balance-card">
+          <div class="stat-icon">💼</div>
+          <div class="stat-details">
+            <p class="stat-label">Current Balance</p>
+            <h2 class="stat-value" id="currentBalance">₹0.00</h2>
+          </div>
+        </div>
+
+        <div class="stat-card transactions-card">
+          <div class="stat-icon">🔢</div>
+          <div class="stat-details">
+            <p class="stat-label">Transactions</p>
+            <h2 class="stat-value" id="transactionCount">0</h2>
+          </div>
+        </div>
+
+      </section>
+      <!-- END STATS CARDS -->
+
+      <!-- =====================
+           BOTTOM ROW
+           Recent transactions + chart placeholder
+           ===================== -->
+      <div class="dashboard-grid">
+
+        <!-- Recent Transactions Card -->
+        <div class="card">
+          <div class="card-header">
+            <h3 class="card-title">Recent Transactions</h3>
+            <a href="transactions.html" class="card-link">View all →</a>
+          </div>
+          <!-- JS will fill this list in Milestone 4 -->
+          <ul class="transaction-list" id="recentTransactions">
+            <li class="empty-state">
+              <span class="empty-icon">📭</span>
+              <p>No transactions yet. Add your first one!</p>
+            </li>
+          </ul>
+        </div>
+
+        <!-- Chart placeholder (Chart.js in Milestone 8) -->
+        <!-- =====================
+           CHARTS ROW — three charts side by side
+           ===================== -->
+      <div class="charts-grid" style="margin-top: var(--space-md);">
+
+        <!-- PIE CHART — expense category breakdown -->
+        <div class="card chart-card">
+          <div class="card-header">
+            <h3 class="card-title">Expense Breakdown</h3>
+            <span class="card-subtitle">by category</span>
+          </div>
+          <div class="chart-container chart-container--pie">
+            <canvas id="pieChart" aria-label="Expense category pie chart" role="img"></canvas>
+          </div>
+        </div>
+
+        <!-- BAR CHART — monthly income vs expense -->
+        <div class="card chart-card">
+          <div class="card-header">
+            <h3 class="card-title">Monthly Comparison</h3>
+            <span class="card-subtitle">income vs expense</span>
+          </div>
+          <div class="chart-container">
+            <canvas id="barChart" aria-label="Monthly income vs expense bar chart" role="img"></canvas>
+          </div>
+        </div>
+
+        <!-- LINE CHART — trends over time -->
+        <div class="card chart-card">
+          <div class="card-header">
+            <h3 class="card-title">Trends</h3>
+            <span class="card-subtitle">over time</span>
+          </div>
+          <div class="chart-container">
+            <canvas id="lineChart" aria-label="Income vs expense trend line chart" role="img"></canvas>
+          </div>
+        </div>
+
+      </div>
+      <!-- END CHARTS ROW -->
+
+      </div>
+      <!-- END BOTTOM ROW -->
+
+    </div>
+    <!-- END MAIN CONTENT -->
+
+  </div>
+  <!-- =====================
+       ADD TRANSACTION MODAL
+       
+       This sits outside .app-shell but still inside <body>.
+       It's hidden by default (class="modal-overlay").
+       JS toggles class "modal-open" to show it.
+       ===================== -->
+  <div class="modal-overlay" id="modalOverlay">
+
+    <div class="modal" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+
+      <!-- Modal Header -->
+      <div class="modal-header">
+        <h2 class="modal-title" id="modalTitle">Add Transaction</h2>
+        <button class="modal-close" id="modalClose" aria-label="Close modal">✕</button>
+      </div>
+
+      <!-- Modal Body — the form -->
+      <div class="modal-body">
+
+        <!-- Income / Expense Toggle -->
+        <div class="type-toggle">
+          <button class="type-btn type-income active" id="typeIncome" data-type="income">
+            📥 Income
+          </button>
+          <button class="type-btn type-expense" id="typeExpense" data-type="expense">
+            📤 Expense
+          </button>
+        </div>
+
+        <!-- Hidden input — stores which type is selected ("income" or "expense") -->
+        <input type="hidden" id="transactionType" value="income" />
+
+        <!-- Amount + Date (side by side) -->
+        <div class="form-row">
+
+          <div class="form-group">
+            <label class="form-label" for="transAmount">Amount (₹) *</label>
+            <input
+              class="form-input"
+              type="number"
+              id="transAmount"
+              placeholder="0.00"
+              min="0.01"
+              step="0.01"
+            />
+            <span class="form-error" id="amountError">Please enter a valid amount.</span>
+          </div>
+
+          <div class="form-group">
+            <label class="form-label" for="transDate">Date *</label>
+            <input
+              class="form-input"
+              type="date"
+              id="transDate"
+            />
+            <span class="form-error" id="dateError">Please select a date.</span>
+          </div>
+
+        </div>
+
+        <!-- Category -->
+        <div class="form-group">
+          <label class="form-label" for="transCategory">Category *</label>
+          <select class="form-input" id="transCategory">
+            <option value="">— Select a category —</option>
+            <!-- JS will populate these based on type toggle -->
+          </select>
+          <span class="form-error" id="categoryError">Please select a category.</span>
+        </div>
+
+        <!-- Description -->
+        <div class="form-group">
+          <label class="form-label" for="transDescription">Description</label>
+          <input
+            class="form-input"
+            type="text"
+            id="transDescription"
+            placeholder="e.g. Monthly salary from employer"
+            maxlength="100"
+          />
+        </div>
+
+      </div>
+      <!-- END Modal Body -->
+
+      <!-- Modal Footer — action buttons -->
+      <div class="modal-footer">
+        <button class="btn btn-secondary" id="cancelBtn">Cancel</button>
+        <button class="btn btn-primary" id="saveTransactionBtn">Save Transaction</button>
+      </div>
+
+    </div>
+    <!-- END .modal -->
+
+  </div>
+  <div class="search-filter-bar" id="searchFilterBar">
+
+        <!-- Search input -->
+        <div class="search-input-wrap">
+          <span class="search-icon">🔍</span>
+          <input
+            type="text"
+            class="search-input"
+            id="searchInput"
+            placeholder="Search by description…"
+            autocomplete="off"
+          />
+        </div>
+
+        <!-- Filter dropdowns -->
+        <div class="filter-group">
+
+          <select class="filter-select" id="filterType">
+            <option value="">All Types</option>
+            <option value="income">Income</option>
+            <option value="expense">Expense</option>
+          </select>
+
+          <select class="filter-select" id="filterCategory">
+            <option value="">All Categories</option>
+            <optgroup label="Income">
+              <option value="salary">💼 Salary</option>
+              <option value="freelance">🖥️ Freelance</option>
+              <option value="business">🏢 Business</option>
+              <option value="investment">📈 Investment</option>
+              <option value="other-income">💰 Other (Income)</option>
+            </optgroup>
+            <optgroup label="Expense">
+              <option value="food">🍔 Food</option>
+              <option value="transport">🚌 Transport</option>
+              <option value="shopping">🛍️ Shopping</option>
+              <option value="entertainment">🎬 Entertainment</option>
+              <option value="bills">🧾 Bills</option>
+              <option value="health">🏥 Health</option>
+              <option value="education">📚 Education</option>
+              <option value="travel">✈️ Travel</option>
+              <option value="other">💰 Other (Expense)</option>
+            </optgroup>
+          </select>
+
+          <select class="filter-select" id="filterDate">
+            <option value="">All Time</option>
+            <option value="7">Last 7 days</option>
+            <option value="30">Last 30 days</option>
+            <option value="month">This month</option>
+            <option value="year">This year</option>
+          </select>
+
+          <button class="btn btn-clear" id="clearFiltersBtn" style="display:none;">
+            ✕ Clear
+          </button>
+
+        </div>
+
+      </div>
+
+      <!-- Results info bar (shows count + active filter chips) -->
+      <div class="results-info-bar" id="resultsInfoBar">
+        <div class="active-filter-chips" id="activeFilterChips"></div>
+        <span class="results-count" id="resultsCount"></span>
+      </div>
+  <!-- =====================
+           FULL TRANSACTION TABLE SECTION
+           Replaces the old dashboard-grid with a full-width table card
+           ===================== -->
+      <div class="transactions-section">
+
+        <div class="card">
+          <div class="card-header">
+            <h3 class="card-title">All Transactions</h3>
+            <!-- JS will update this count -->
+            <span class="txn-count-badge" id="txnCountBadge">0 records</span>
+          </div>
+
+          <!-- Table wrapper allows horizontal scroll on mobile -->
+          <div class="table-wrapper">
+            <table class="txn-table" id="transactionTable">
+              <thead>
+                <tr>
+                  <th>Description</th>
+                  <th>Category</th>
+                  <th>Date</th>
+                  <th>Type</th>
+                  <th>Amount</th>
+                  <th>Actions</th>
+                </tr>
+              </thead>
+              <!-- JS builds all <tr> rows inside this <tbody> -->
+              <tbody id="transactionTableBody">
+                <!-- Rows injected by dashboard.js -->
+              </tbody>
+            </table>
+          </div>
+
+          <!-- Shown when no transactions exist -->
+          <div class="table-empty" id="tableEmpty" style="display:none;">
+            <div class="empty-state-full">
+              <span class="empty-state-icon">📭</span>
+              <p class="empty-state-title">No transactions yet</p>
+              <p class="empty-state-text">
+                Click <strong>+ Add Transaction</strong> to record your first
+                income or expense. Your data is saved locally in your browser.
+              </p>
+            </div>
+          </div>
+
+        </div>
+
+      </div>
+      <!-- END TRANSACTION TABLE SECTION -->
+
+      
+      <!-- =====================
+           STATS CARDS ROW
+           ===================== -->
+      <section class="stats-grid">
+
+        <div class="stat-card income-card">
+          <div class="stat-icon">📥</div>
+          <div class="stat-details">
+            <p class="stat-label">Total Income</p>
+            <h2 class="stat-value" id="totalIncome">₹0.00</h2>
+            <p class="stat-sub" id="incomeCount">0 transactions</p>
+          </div>
+        </div>
+
+        <div class="stat-card expense-card">
+          <div class="stat-icon">📤</div>
+          <div class="stat-details">
+            <p class="stat-label">Total Expenses</p>
+            <h2 class="stat-value" id="totalExpenses">₹0.00</h2>
+            <p class="stat-sub" id="expenseCount">0 transactions</p>
+          </div>
+        </div>
+
+        <div class="stat-card balance-card">
+          <div class="stat-icon">💼</div>
+          <div class="stat-details">
+            <p class="stat-label">Balance</p>
+            <h2 class="stat-value" id="currentBalance">₹0.00</h2>
+            <p class="stat-sub">Income − Expenses</p>
+          </div>
+        </div>
+
+        <div class="stat-card transactions-card">
+          <div class="stat-icon">🔢</div>
+          <div class="stat-details">
+            <p class="stat-label">Transactions</p>
+            <h2 class="stat-value" id="transactionCount">0</h2>
+            <p class="stat-sub">Total records</p>
+          </div>
+        </div>
+
+      </section>
+
+      <!-- =====================
+           THIS MONTH SUMMARY BAR
+           Sits between stat cards and the table
+           ===================== -->
+      <div class="month-summary" id="monthSummary">
+
+        <div class="month-summary-label">
+          <span class="month-icon">📅</span>
+          <span id="currentMonthLabel">May 2026</span>
+        </div>
+
+        <div class="month-summary-divider"></div>
+
+        <div class="month-stat-item">
+          <span class="month-stat-label">Income</span>
+          <span class="month-stat-value income-text" id="monthIncome">₹0</span>
+        </div>
+
+        <div class="month-summary-divider"></div>
+
+        <div class="month-stat-item">
+          <span class="month-stat-label">Spent</span>
+          <span class="month-stat-value expense-text" id="monthExpenses">₹0</span>
+        </div>
+
+        <div class="month-summary-divider"></div>
+
+        <div class="month-stat-item">
+          <span class="month-stat-label">Saved</span>
+          <span class="month-stat-value" id="monthSaved">₹0</span>
+        </div>
+
+        <div class="month-summary-divider"></div>
+
+        <!-- Spend rate progress bar -->
+        <div class="spend-rate-wrap">
+          <div class="spend-rate-header">
+            <span class="month-stat-label">Spend rate</span>
+            <span class="month-stat-label" id="spendRatePercent">0%</span>
+          </div>
+          <div class="spend-rate-track">
+            <div class="spend-rate-fill" id="spendRateFill" style="width: 0%"></div>
+          </div>
+        </div>
+
+      </div>
+    <!-- END MONTH SUMMARY BAR -->
+  <!-- END .modal-overlay -->
+
+  <!-- JS files -->
+  <script src="js/storage.js"></script>
+  <script src="js/theme.js"></script>
+  <script src="js/dashboard.js"></script>
+  <script src="js/charts.js"></script>
+  <script src="js/app.js"></script>   <!-- NEW — add this line -->
+  <!-- END APP SHELL -->
+
+  <!-- JS files — placed at bottom so HTML loads first -->
+</body>
+</html>
